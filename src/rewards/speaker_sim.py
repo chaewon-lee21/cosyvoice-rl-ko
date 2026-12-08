@@ -28,6 +28,7 @@ class SpeakerEmbedder:
 
 class WavLMSVEmbedder(SpeakerEmbedder):
     name = "wavlm_sv"
+    chunk = 8
 
     def __init__(self, model_id: str, device: str):
         from transformers import Wav2Vec2FeatureExtractor, WavLMForXVector
@@ -38,10 +39,12 @@ class WavLMSVEmbedder(SpeakerEmbedder):
 
     @torch.no_grad()
     def embed(self, wavs_16k):
-        inputs = self.fe([np.asarray(w, dtype=np.float32) for w in wavs_16k], sampling_rate=16000,
-                         padding=True, return_tensors="pt").to(self.device)
-        emb = self.model(**inputs).embeddings
-        return torch.nn.functional.normalize(emb.float(), dim=-1).cpu()
+        out = []
+        for i in range(0, len(wavs_16k), self.chunk):  # chunked: one padded batch of a whole eval set (50 clips, one of them 25 s) ran out of 24 GB
+            inputs = self.fe([np.asarray(w, dtype=np.float32) for w in wavs_16k[i:i + self.chunk]], sampling_rate=16000,
+                             padding=True, return_tensors="pt").to(self.device)
+            out.append(torch.nn.functional.normalize(self.model(**inputs).embeddings.float(), dim=-1).cpu())
+        return torch.cat(out)
 
 
 class CamPPEmbedder(SpeakerEmbedder):
