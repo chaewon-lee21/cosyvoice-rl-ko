@@ -158,7 +158,6 @@ tests/             단위·통합 테스트
 ## 라이선스와 출처
 
 - 코드와 공개 가중치: **Apache License 2.0** 으로 배포
-- 저작권자: Seonyeop Kim
 - 전문은 [LICENSE](LICENSE), 출처 고지는 [NOTICE](NOTICE)
 - 이 저장소는 여러 음성 실험을 함께 담고 있던 비공개 저장소에서 한국어 TTS 부분만 분리한 것
 - 학습된 LM 과 병합된 flow 는 CosyVoice2-0.5B (FunAudioLLM, Apache-2.0) 의 가중치를 수정한 파생물
