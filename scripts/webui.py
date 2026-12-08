@@ -61,7 +61,7 @@ def run(ref_audio, ref_text, ref_lang, clean, text, models, n, seed, quant):
     import numpy as np
 
     if not ref_audio:
-        raise gr.Error("참조 음성(따라 할 목소리)을 올려 주세요.")
+        raise gr.Error("참조 음성이 없습니다. 파일을 올리거나, 녹음했다면 정지 버튼을 눌러 파형이 보인 뒤에 합성을 눌러 주세요.")
     texts = [l.strip() for l in (text or "").splitlines() if l.strip()]
     if not texts:
         raise gr.Error("읽을 문장을 입력해 주세요.")
@@ -99,7 +99,7 @@ def build():
                     "**final** = 한국어 GRPO LM(3000 스텝) + DiffRO flow, **base** = 원본 CosyVoice2-0.5B.")
         with gr.Row():
             with gr.Column():
-                ref_audio = gr.Audio(label="참조 음성 (업로드 또는 녹음)", type="filepath", sources=["upload", "microphone"])
+                ref_audio = gr.Audio(label="참조 음성 (업로드 또는 녹음 — 녹음은 정지를 눌러야 등록됨)", type="filepath", sources=["upload", "microphone"])
                 with gr.Row():
                     ref_text = gr.Textbox(label="참조 음성의 전사 (비우면 Whisper 자동 전사)", lines=2, scale=3)
                     ref_lang = gr.Dropdown(["ko", "auto"], value="ko", label="참조 음성 언어 (자동 전사용)", scale=1)
