@@ -24,7 +24,7 @@ command -v uv >/dev/null || { echo "[!] uv not found: curl -LsSf https://astral.
 if command -v nvidia-smi >/dev/null; then
   nvidia-smi --query-gpu=index,name,memory.total,driver_version --format=csv,noheader | sed 's/^/[setup] GPU /'
 else
-  echo "[setup] WARNING: nvidia-smi not found — torch cu128 needs an NVIDIA driver >= 570" >&2
+  echo "[setup] WARNING: nvidia-smi not found — an NVIDIA GPU and driver are required (verified with driver 550.144)" >&2
 fi
 
 # uv-managed CPython ships its headers; a distro python without python3.11-dev cannot build pyworld (needed by CosyVoice)
@@ -64,7 +64,7 @@ if (( MODELS )); then
 fi
 cat <<MSG
 [setup] done.
-  추론 UI   : npm run webui          (http://<host>:7860)
-  CLI 추론  : npm run tts -- --ref voice.wav --text "안녕하세요"
-  학습      : .env 편집 후 npm run data && npm run grpo   (README 참고)
+  웹 화면   : scripts/webui.sh          (http://<host>:7860)
+  합성      : scripts/tts.sh --ref voice.wav --ref-lang ko --text "안녕하세요" --out out/
+  학습      : README 의 "학습" 절 참고
 MSG

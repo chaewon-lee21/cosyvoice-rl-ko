@@ -48,7 +48,8 @@
 
 ## 실행 방법
 
-- 필요 환경: Linux, NVIDIA GPU (드라이버 570 이상), `git`, [`uv`](https://docs.astral.sh/uv/)
+- 필요 환경: Linux, NVIDIA GPU, `git`, [`uv`](https://docs.astral.sh/uv/). 테스트 실행에는 `npm` 도 필요
+- 확인한 환경: RTX 4090, NVIDIA 드라이버 550.144
 - 디스크 여유: 40 GB 정도
 
 ### 1. 설치
@@ -87,6 +88,8 @@ scripts/tts.sh --ref my_voice.wav --ref-lang ko --text "안녕하세요, 만나�
 ```bash
 scripts/webui.sh      # http://<서버주소>:7860
 ```
+
+- 7860 포트를 이미 쓰고 있으면 `scripts/webui.sh --port 7871` 처럼 다른 포트 지정
 
 - 브라우저에서 참조 음성 업로드 또는 녹음 → 문장 입력 → **합성** 클릭
 - `final` 과 `base` 를 함께 고르면 나란히 비교 청취 가능
