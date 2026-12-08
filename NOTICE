@@ -1,0 +1,21 @@
+cosyvoice-rl-ko
+Copyright 2026 Seonyeop Kim
+
+The code in this repository and the released weights are licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project fine-tunes and redistributes derivatives of CosyVoice2-0.5B.
+
+CosyVoice / CosyVoice2-0.5B
+  Copyright FunAudioLLM (Alibaba Group)
+  Licensed under the Apache License, Version 2.0
+  Code:   https://github.com/FunAudioLLM/CosyVoice
+  Model:  https://huggingface.co/FunAudioLLM/CosyVoice2-0.5B
+
+Released weights derived from CosyVoice2-0.5B (modified):
+  lm_ko_grpo3000    the CosyVoice2-0.5B LM converted to Qwen2ForCausalLM with speech tokens in the vocabulary,
+                    with a LoRA trained by GRPO on Korean merged in
+  flow_merged.pt    the CosyVoice2-0.5B flow.pt with a LoRA trained by a differentiable speaker-similarity reward merged in
+  flow_lora_diffro.pt  the LoRA alone
+
+tests/fixtures/blanken_tokenizer and tests/fixtures/cosyvoice2.yaml are tokenizer/config files from the
+CosyVoice2-0.5B model repository (Apache-2.0); no model weights.
