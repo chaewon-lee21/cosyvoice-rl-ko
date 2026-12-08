@@ -7,6 +7,7 @@
 - **flow**: 화자 유사도를 미분 가능 경로로 역전파하는 DiffRO 로 학습
 - 두 단계 모두 LoRA(r16)만 학습, 보코더(HiFT)는 고정
 - 실험 과정과 수치의 상세 내용: [docs/results.md](docs/results.md)
+- 발표 보고서 (슬라이드 22장): [docs/RL기반_한국어_TTS_파인튜닝_보고서.pptx](docs/RL기반_한국어_TTS_파인튜닝_보고서.pptx)
 
 ## 결과
 
@@ -129,7 +130,8 @@ npm test
 ## 저장소 구조
 
 ```
-.env.example   pyproject.toml   package.json (npm run 래퍼)   docs/results.md
+.env.example   pyproject.toml   package.json (npm run 래퍼)
+docs/              결과 문서 (results.md) · 발표 보고서 (pptx)
 src/config.py      .env 로드·검증 — 유일한 설정 진입점
 src/backbone/      토큰 어휘 · llm.pt ↔ HF 변환 · flow/hift 런타임 · 정책 로드
 src/rewards/       화자 유사도 · ASR CER · MOS · 운율 · 길이 벌점 · 집계 · 미분 가능 CAM++
