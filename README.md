@@ -89,67 +89,17 @@ scripts/webui.sh      # http://<서버주소>:7860
 | `CUDA out of memory` | `nvidia-smi` 로 여유 있는 GPU 를 찾아 `--gpu <번호>` 로 지정한다 |
 | 결과가 너무 길거나 엉뚱하다 | `--ref-text` 에 참조 음성의 정확한 내용을 넣는다 |
 
-## 학습 재현
+## 학습
 
-여기부터는 모델을 직접 다시 학습해 보려는 사람을 위한 내용이다. 합성만 해 볼 때는 필요 없다. `npm run <이름>` 은 `scripts/` 의 같은 일을 하는 스크립트를 부른다 (`package.json` 에 대응이 적혀 있다).
-
-모든 설정은 `.env` 한 파일로 제어한다. 키 전체와 설명은 [.env.example](.env.example) 에 있다.
-
-### 1. 데이터
+설정은 `.env` 한 파일로 제어하고, 기본값이 최종 모델을 학습한 설정이다. 각 키의 뜻은 [.env.example](.env.example), 방법과 설정의 근거는 [docs/results.md](docs/results.md) 에 있다.
 
 ```bash
-.venv/bin/python scripts/prepare_cv3_train.py   # CV3-Eval zero_shot_ko 의 50–249, 260–499 행 → 참조 클립 440개 + 문장 440개
-npm run data                                    # 정제, 음성 토큰 추출, 화자별 말속도 보정
-```
-
-0–49 행은 평가용이라 학습에 쓰지 않는다. 자기 데이터로 학습하려면 `data/reference/` 에 3~30 초 클립(`.wav` + 같은 이름의 `.txt` 전사)을, `data/prompts.txt` 에 학습 문장을 한 줄에 하나씩 넣는다.
-
-### 2. LM GRPO
-
-`.env.example` 의 기본값이 최종 모델을 학습한 설정이다. 원본 CosyVoice 기본값과 다른 주요 항목은 아래와 같다.
-
-| 키 | 값 | 뜻 |
-|---|---|---|
-| `GRPO_GROUP_SIZE` / `GRPO_BATCH_PROMPTS` | `8` / `2` | 문장당 샘플 수 / 스텝당 문장 수 |
-| `GRPO_STEPS` | `3000` | 4000 스텝은 과최적화였다 |
-| `GRPO_KL_BETA` | `0.04` | 원본 LM 에 대한 KL 제약 |
-| `REWARD_SIM_MODELS` | `campp` | 화자 유사도 보상 모델 |
-| `REWARD_CER_WEIGHT` | `2.0` | 명료도 보상 가중 |
-| `REWARD_CER_GATE_THRESHOLD` | `0.15` | CER 이 이 값을 넘으면 화자 유사도 보상을 0 으로 |
-| `REWARD_MOS_ENABLED` | `false` | 켜려면 `uv sync --extra utmosv2` 가 필요하다 |
-| `EVAL_SET` | `cv3:zero_shot_ko` | 평가 세트 (0–49 행) |
-
-```bash
-npm run grpo                # → outputs/grpo/<TARGET_SPEAKER_NAME>/{adapter,merged,reward_log.jsonl}
-npm run grpo -- --resume    # GRPO_STEPS 를 올린 뒤 마지막 체크포인트에서 이어서 학습
-```
-
-RTX 3090 한 장에서 스텝당 약 1 분이었다. 학습 중에는 `EVAL_EVERY_STEPS` 마다 고정 문장을 같은 시드로 합성해 `outputs/grpo/<이름>/progress/` 에 저장하고, 끝나면 문장 × 스텝 표로 들어 볼 수 있는 `index.html` 을 만든다.
-
-### 3. flow DiffRO
-
-```bash
-uv sync --extra dev --extra ecapa --extra flow-diffro   # onnx2torch: CAM++ 를 미분 가능하게 변환
-npm run cache-tokens      # 원본 LM 으로 토큰을 한 번 샘플링해 캐시
-npm run flow-diffro       # → outputs/flow_diffro/base_k0/lora_last.pt
-.venv/bin/python scripts/merge_flow_lora.py --lora outputs/flow_diffro/base_k0/lora_last.pt --out outputs/flow_diffro/base_k0/flow_merged.pt
-```
-
-### 4. 평가
-
-```bash
-npm run eval -- --conditions base,grpo,best_of_n                           # 원본 / LM GRPO / 4개 중 선택
-npm run eval -- --conditions flow,combined --flow-lora <lora_last.pt>      # flow 만 / LM + flow
-```
-
-결과는 `outputs/eval/<이름>/results.md` 에 표로 나온다. 평가에는 보상에 쓰지 않은 화자 인식 모델(`EVAL_SV_MODEL_HELDOUT`)을 쓰고, 보상용 모델과 겹치면 설정 로드에서 실패한다.
-
-### 스모크 테스트
-
-참조 클립 하나(`data/reference/xxx.wav` + `xxx.txt`)와 모델이 준비되면, GRPO 2 스텝을 끝까지 돌려 본다.
-
-```bash
-npm run smoke
+.venv/bin/python scripts/prepare_cv3_train.py   # 학습 데이터 받기 (참조 클립 440개 + 문장 440개)
+scripts/prepare_data.sh                         # 전처리
+scripts/train_grpo.sh                           # LM GRPO → outputs/grpo/<이름>/merged
+uv sync --extra dev --extra ecapa --extra flow-diffro
+scripts/cache_tokens.sh && scripts/flow_diffro.sh   # flow DiffRO → outputs/flow_diffro/base_k0/lora_last.pt
+scripts/eval.sh --conditions base,grpo          # 평가 → outputs/eval/<이름>/results.md
 ```
 
 ## 테스트
